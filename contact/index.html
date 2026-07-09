@@ -85,7 +85,15 @@
   </div>
 </div>
 
-<!-- BOOKING SECTION -->
+<!-- ============================================================
+     PRESTIGE DETAILING — UPDATED BOOKING SECTION
+     Changes from previous version:
+     - Removed: Service Type dropdown
+     - Added: Single package dropdown with Basic Detail / Premium Detail
+     - Add-ons checkboxes remain, populated by JS as before
+     All other class names and structure unchanged.
+     ============================================================ -->
+
 <section class="section section--white">
   <div class="container">
     <div class="booking-layout">
@@ -131,7 +139,17 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="city">City *</label>
-                <input type="text" id="city" name="city" placeholder="Lethbridge" />
+                <select id="city" name="city">
+                  <option value="">Select your city</option>
+                  <option value="lethbridge">Lethbridge</option>
+                  <option value="coaldale">Coaldale</option>
+                  <option value="picture-butte">Picture Butte</option>
+                  <option value="taber">Taber</option>
+                  <option value="nobleford">Nobleford</option>
+                  <option value="granum">Granum</option>
+                  <option value="fort-macleod">Fort Macleod</option>
+                  <option value="pincher-creek">Pincher Creek</option>
+                </select>
               </div>
               <div class="form-group">
                 <label for="address">Service Address *</label>
@@ -145,40 +163,29 @@
               Vehicle Details
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label for="vehicleMake">Vehicle Make *</label>
-                <input type="text" id="vehicleMake" name="vehicleMake" placeholder="Toyota" />
-              </div>
-              <div class="form-group">
-                <label for="vehicleModel">Vehicle Model &amp; Year *</label>
-                <input type="text" id="vehicleModel" name="vehicleModel" placeholder="RAV4 2021" />
-              </div>
+            <div class="form-group">
+              <label for="vehicle">Vehicle Make, Model &amp; Year *</label>
+              <input type="text" id="vehicle" name="vehicle" placeholder="e.g. Toyota RAV4 2021" />
             </div>
 
-            <!-- SERVICE SELECTION -->
+            <!-- SERVICE SELECTION — two packages + add-ons -->
             <div class="form-section-title">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
               Service Selection
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label for="serviceType">Service Type *</label>
-                <select id="serviceType" name="serviceType">
-                  <option value="">Select a service…</option>
-                  <option value="mobile-basic">Mobile Basic Detailing — $190</option>
-                  <option value="premium-detail">Premium Detail — $230</option>
-                  <option value="exterior-wash">Exterior Wash — +$70 add-on</option>
-                  <option value="specialised">Specialised Services — Custom Quote</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="addons">Add-Ons (optional)</label>
-                <select id="addons" name="addons" disabled>
-                  <option value="">Select a service first</option>
-                </select>
-              </div>
+            <div class="form-group">
+              <label for="package">Select Package *</label>
+              <select id="package" name="package">
+                <option value="">— Choose a Package —</option>
+                <option value="basic-detail">Basic Detail — $180</option>
+                <option value="premium-detail">Premium Detail — $210</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="addons-group">
+              <label>Add-ons (optional)</label>
+              <div id="addons-container"></div>
             </div>
 
             <!-- APPOINTMENT DETAILS -->
@@ -189,21 +196,16 @@
 
             <div class="form-row">
               <div class="form-group">
-                <label for="preferredDate">Preferred Date *</label>
-                <input type="date" id="preferredDate" name="preferredDate" />
+                <label for="date">Preferred Date *</label>
+                <input type="date" id="date" name="date" />
               </div>
               <div class="form-group">
-                <label for="preferredTime">Preferred Time *</label>
-                <select id="preferredTime" name="preferredTime">
+                <label for="time">Preferred Time *</label>
+                <select id="time" name="time">
                   <option value="">Select a time…</option>
-                  <option value="09:00">9:00 AM</option>
-                  <option value="10:00">10:00 AM</option>
-                  <option value="11:00">11:00 AM</option>
-                  <option value="12:00">12:00 PM</option>
-                  <option value="13:00">1:00 PM</option>
-                  <option value="14:00">2:00 PM</option>
-                  <option value="15:00">3:00 PM</option>
-                  <option value="16:00">4:00 PM</option>
+                  <option value="morning">Morning (9am)</option>
+                  <option value="afternoon">Afternoon (2pm)</option>
+                  <option value="evening">Evening (5pm)</option>
                 </select>
               </div>
             </div>
@@ -212,9 +214,9 @@
               <label for="serviceMethod">Service Method *</label>
               <select id="serviceMethod" name="serviceMethod">
                 <option value="">Select method…</option>
-                <option value="mobile">Mobile Service — We come to you</option>
-                <option value="drop-off">Self Drop-Off</option>
-                <option value="pickup">Pick-Up &amp; Drop-Off</option>
+                <option value="mobile">Mobile service (We come to your place)</option>
+                <option value="pick-drop">Pick &amp; drop (We pick and drop your vehicle)</option>
+                <option value="self-drop">Self drop (You drop and pickup your vehicle)</option>
               </select>
             </div>
 
@@ -227,10 +229,12 @@
               <button type="button" class="btn btn-primary" id="submitBtn">Confirm My Booking</button>
             </div>
 
+            <div id="confirmation-message" style="display:none; font-weight:bold; margin-top:15px;"></div>
+
           </div><!-- /#formWrapper -->
 
           <!-- SUCCESS STATE -->
-          <div id="formSuccess" class="form-success">
+          <div id="formSuccess" class="form-success" style="display:none;">
             <div class="form-success-icon">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--color-check)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
@@ -242,7 +246,7 @@
         </div><!-- /.booking-card -->
       </div>
 
-      <!-- SIDEBAR -->
+      <!-- SIDEBAR — fully unchanged -->
       <aside data-aos="fade-left">
 
         <div class="sidebar-card">
@@ -383,5 +387,150 @@
 
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script src="/js/main.js"></script>
+<!-- ============================================================
+     UNIVERSAL BOOKING SCRIPT — UPDATED (4 LETHBRIDGE SITES)
+     For: Supreme, Prestige, Diamond, Lethbridge Car Spa
+
+     Paste this <script> block at the bottom of the contact page
+     on all FOUR websites, just before the closing </body> tag.
+
+     The ONLY thing you change per site is the APPS_SCRIPT_URL below.
+
+     TO ADD/REMOVE/RENAME ADD-ONS IN THE FUTURE:
+     Just edit the addonsData array below — add a string, remove one,
+     or rename one. The checkboxes will update automatically.
+     ============================================================ -->
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+
+    // ─── CHANGE THIS URL PER SITE ────────────────────────────────────────────
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwe11VTOyI8Q2wJ4ulOst5wKen96eXB8YxqQekmtz04myaj0EsVK5ua_eRm-AJSA81Y/exec ';
+    // ─────────────────────────────────────────────────────────────────────────
+
+    // ── Add-ons list — edit freely: rename, remove, or add items anytime ────
+    const addonsData = [
+      'Exterior Detailing (+$70)',
+      'Engine Bay Cleaning',
+      'Headlight Restoration',
+      'Pet Hair Removal',
+      'Ceramic Coating'
+    ];
+
+    // ── Element references ────────────────────────────────────────────────────
+    const addonsContainer = document.getElementById('addons-container');
+
+    // ── Populate add-ons checkboxes ───────────────────────────────────────────
+    if (addonsContainer) {
+      addonsData.forEach(function (addon) {
+        const div      = document.createElement('div');
+        div.style.cssText = 'display:flex; align-items:center; gap:8px; margin-bottom:6px;';
+
+        const checkbox = document.createElement('input');
+        checkbox.type  = 'checkbox';
+        checkbox.id    = addon.toLowerCase().replace(/[^a-z0-9]/g, '-');
+        checkbox.name  = 'addons';
+        checkbox.value = addon;
+
+        const label       = document.createElement('label');
+        label.htmlFor     = checkbox.id;
+        label.textContent = addon;
+        label.style.cssText = 'margin:0; cursor:pointer;';
+
+        div.appendChild(checkbox);
+        div.appendChild(label);
+        addonsContainer.appendChild(div);
+      });
+    }
+
+    // ── Collect and send form data ────────────────────────────────────────────
+    function collectAndSubmit() {
+
+      // Combine split name fields into one full name
+      const firstNameEl = document.getElementById('firstName') || document.getElementById('first-name');
+      const lastNameEl  = document.getElementById('lastName')  || document.getElementById('last-name');
+      const fullName    = ((firstNameEl ? firstNameEl.value.trim() : '') + ' ' + (lastNameEl ? lastNameEl.value.trim() : '')).trim();
+
+      const data = {
+        name:          fullName,
+        email:         document.getElementById('email')         ? document.getElementById('email').value         : '',
+        phone:         document.getElementById('phone')         ? document.getElementById('phone').value         : '',
+        city:          document.getElementById('city')          ? document.getElementById('city').value          : '',
+        address:       document.getElementById('address')       ? document.getElementById('address').value       : '',
+        package:       document.getElementById('package')       ? document.getElementById('package').value       : '',
+        addons:        Array.from(document.querySelectorAll('#addons-container input[type="checkbox"]:checked')).map(function (el) { return el.value; }),
+        vehicle:       document.getElementById('vehicle')       ? document.getElementById('vehicle').value       : '',
+        date:          document.getElementById('date')          ? document.getElementById('date').value          : '',
+        time:          document.getElementById('time')          ? document.getElementById('time').value          : '',
+        serviceMethod: document.getElementById('serviceMethod') ? document.getElementById('serviceMethod').value : '',
+        message:       document.getElementById('message')       ? document.getElementById('message').value       : ''
+      };
+
+      // Basic validation
+      if (!data.name) {
+        alert('Please enter your full name.');
+        return;
+      }
+      if (!data.email) {
+        alert('Please enter your email address.');
+        return;
+      }
+      if (!data.package) {
+        alert('Please select a package.');
+        return;
+      }
+
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(data)
+      })
+      .then(function (res) { return res.text(); })
+      .then(function () {
+        const confirmMsg  = document.getElementById('confirmation-message');
+        const formSuccess = document.getElementById('formSuccess') || document.getElementById('booking-success');
+        const formWrapper = document.getElementById('formWrapper');
+        const bookingForm = document.getElementById('booking-form');
+
+        if (formSuccess && formWrapper) {
+          // Prestige / Car Spa pattern
+          formWrapper.style.display = 'none';
+          formSuccess.style.display = 'block';
+        } else if (formSuccess && bookingForm) {
+          // Diamond pattern
+          bookingForm.style.display = 'none';
+          formSuccess.style.display = 'block';
+        } else if (confirmMsg) {
+          // Supreme / fallback pattern
+          confirmMsg.style.display = 'block';
+          confirmMsg.style.color   = 'green';
+          confirmMsg.innerText     = '✅ Booking submitted successfully! A confirmation email has been sent to you.';
+          if (bookingForm) bookingForm.reset();
+        }
+      })
+      .catch(function (err) {
+        alert('Something went wrong. Please try again.');
+        console.error(err);
+      });
+    }
+
+    // ── Attach to form submit (Supreme, Diamond) ──────────────────────────────
+    const bookingForm = document.getElementById('booking-form');
+    if (bookingForm) {
+      bookingForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        collectAndSubmit();
+      });
+    }
+
+    // ── Attach to button click (Prestige, Car Spa) ────────────────────────────
+    const submitBtn = document.getElementById('submitBtn');
+    if (submitBtn) {
+      submitBtn.addEventListener('click', function () {
+        collectAndSubmit();
+      });
+    }
+
+  });
+</script>
 </body>
 </html>
